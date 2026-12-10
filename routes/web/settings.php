@@ -79,6 +79,11 @@ Route::group(['prefix' => 'settings', 'middleware' => ['auth', 'verified', 'firs
     Route::get('/waitlist-settings', [SettingController::class, 'waitlistSettings'])
         ->name('setting.waitlist_settings');
 
+    Route::get('/patient-categories', function () {
+        return view('settings.patient-categories');
+    })
+        ->name('setting.patient_categories');
+
     Route::get('/external-storage', function () {
         return view('settings.external-storage');
     })

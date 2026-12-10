@@ -16,9 +16,11 @@ return new class extends Migration
                 $table->char('uuid', 36)->nullable()->unique()->after('id');
             });
 
-            // Generate UUIDs for existing records using raw SQL
-            DB::statement('UPDATE payment_methods SET uuid = UUID() WHERE uuid IS NULL');
-        } else {
+            // UUID() only exists in MySQL; SQLite (test suite) would fail at prepare time.
+            if (DB::getDriverName() === 'mysql') {
+                DB::statement('UPDATE payment_methods SET uuid = UUID() WHERE uuid IS NULL');
+            }
+        } elseif (DB::getDriverName() === 'mysql') {
             // If column exists but might have nulls, generate UUIDs for them
             DB::table('payment_methods')
                 ->whereNull('uuid')

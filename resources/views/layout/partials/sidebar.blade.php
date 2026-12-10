@@ -416,6 +416,9 @@
                         @can('settings.create_working_hour_user')
                         <li><a class="{{ Request::is('settings/create_working_hour_user') ? 'active' : '' }}"  href="{{ route('setting.create_working_hour_user') }}">{{ __('menu.settings.working_hours') }}</a></li>
                         @endcan
+                        @if(auth()->user()->hasRole('doctor'))
+                        <li><a class="{{ Request::is('settings/patient-categories') ? 'active' : '' }}"  href="{{ route('setting.patient_categories') }}">{{ __('Categorías de Pacientes') }}</a></li>
+                        @endif
                         @if(auth()->user()->canPaySubscription())
                         @can('settings.prescription_template')
                             @if(!auth()->user()->practitioner || !auth()->user()->practitioner->is_medical_student)

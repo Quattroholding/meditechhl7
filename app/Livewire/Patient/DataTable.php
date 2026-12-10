@@ -3,7 +3,10 @@
 namespace App\Livewire\Patient;
 
 use App\Models\Patient;
+use App\Models\PatientCategory;
+use App\Models\PatientCategoryAssignment;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
 use Livewire\Component;
 use Livewire\WithPagination;
@@ -23,6 +26,8 @@ class DataTable extends Component
     public $actions = [];
 
     public $search; // Búsqueda
+
+    public $categoryFilter = ''; // Filtro por categoría del doctor autenticado
 
     public $sortField = 'id'; // Ordenación por defecto
 
@@ -79,6 +84,11 @@ class DataTable extends Component
         $this->resetPage();
     }
 
+    public function updatedCategoryFilter()
+    {
+        $this->resetPage();
+    }
+
     public function sortBy($field)
     {
         if ($this->sortField === $field) {
@@ -102,10 +112,20 @@ class DataTable extends Component
                     $q->orWhere('name', 'like', '%'.$this->search.'%');
                 });
             })
+            ->when($this->categoryFilter && $this->practitionerId(), function (Builder $query) {
+                $query->whereIn('id', PatientCategoryAssignment::query()
+                    ->select('patient_id')
+                    ->where('practitioner_id', $this->practitionerId())
+                    ->where('patient_category_id', $this->categoryFilter));
+            })
             ->orderBy($this->sortField, $this->sortDirection)
             ->paginate($this->pagination, ['*'], 'page');
 
-        return view('livewire.patient.data-table', ['data' => $data]);
+        return view('livewire.patient.data-table', [
+            'data' => $data,
+            'categoryAssignments' => $this->categoryAssignmentsFor($data->getCollection()->pluck('id')),
+            'categoryOptions' => $this->categoryOptions(),
+        ]);
     }
 
     public function openModalNote($patientId)
@@ -128,5 +148,50 @@ class DataTable extends Component
     {
         $this->showInsuranceModal = false;
         $this->selectedPatientForInsurance = null;
+    }
+
+    /**
+     * Categorías del doctor autenticado para los pacientes de la página actual, indexadas por patient_id.
+     *
+     * @param  Collection<int, int>  $patientIds
+     * @return Collection<int, PatientCategoryAssignment>
+     */
+    private function categoryAssignmentsFor($patientIds): Collection
+    {
+        if (! $this->practitionerId() || $patientIds->isEmpty()) {
+            return collect();
+        }
+
+        return PatientCategoryAssignment::query()
+            ->with('category:id,name,color')
+            ->where('practitioner_id', $this->practitionerId())
+            ->whereNotNull('patient_category_id')
+            ->whereIn('patient_id', $patientIds)
+            ->get()
+            ->keyBy('patient_id');
+    }
+
+    /**
+     * Categorías activas del doctor autenticado, para el filtro del listado.
+     *
+     * @return Collection<int, PatientCategory>
+     */
+    private function categoryOptions(): Collection
+    {
+        if (! $this->practitionerId()) {
+            return collect();
+        }
+
+        return PatientCategory::query()
+            ->where('practitioner_id', $this->practitionerId())
+            ->active()
+            ->orderBy('position')
+            ->orderBy('min_amount')
+            ->get(['id', 'name']);
+    }
+
+    private function practitionerId(): ?int
+    {
+        return auth()->user()?->practitioner?->id;
     }
 }

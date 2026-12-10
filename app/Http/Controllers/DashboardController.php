@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Livewire\Doctor\PatientsByCategory;
 use App\Models\Patient;
 use App\Models\UserWidgetPreference;
 use Illuminate\Http\Request;
@@ -118,6 +119,10 @@ class DashboardController extends Controller
         // Get visible widgets for this user
         $visibleWidgets = UserWidgetPreference::getVisibleWidgets(auth()->id(), $role);
 
+        if (! PatientsByCategory::isAvailableFor(auth()->user())) {
+            $visibleWidgets = array_values(array_filter($visibleWidgets, fn ($widget) => $widget['key'] !== 'patients-by-category'));
+        }
+
         $widgetComponents = [
             'recent-appointment-list' => 'doctor.recent-appointment-list',
             'new-patients' => 'doctor.new-patients',
@@ -131,6 +136,7 @@ class DashboardController extends Controller
             'yearly-appointments-chart' => 'doctor.yearly-appointments-chart',
             'patients-by-gender' => 'doctor.patients-by-gender',
             'patients-by-age-block' => 'doctor.patients-by-age-block',
+            'patients-by-category' => 'doctor.patients-by-category',
             'top-active-conditions' => 'doctor.top-active-conditions',
             'top-prescribed-medications' => 'doctor.top-prescribed-medications',
             'consultation-effectiveness' => 'doctor.consultation-effectiveness',

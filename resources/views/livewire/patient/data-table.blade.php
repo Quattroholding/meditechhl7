@@ -5,6 +5,19 @@
                 <div class="card-body">
                     <!-- Table Header -->
                     @component('components.table-header',['show_create'=>auth()->user()->can('patients.create')])
+                        @slot('filters')
+                            @if($categoryOptions->isNotEmpty())
+                                <div class="input-block local-forms mb-0">
+                                    <label>Categoría :</label>
+                                    <select  id="category-filter" wire:model.live="categoryFilter" name="date" class="form-select">
+                                        <option value="">{{__('generic.all')}}</option>
+                                        @foreach($categoryOptions as $categoryOption)
+                                            <option value="{{ $categoryOption->id }}">{{ $categoryOption->name }}</option>
+                                        @endforeach
+                                    </select>
+                                </div>
+                            @endif
+                        @endslot
                         @slot('title')
 
                         @endslot
@@ -22,6 +35,7 @@
 
                     <!-- Modal de agendar cita -->
                     @livewire('appointment.modal-save')
+
                     <div class="table-responsive">
                         <table class="table border-0 custom-table comman-table mb-0 responsive-table">
                             <thead>
@@ -49,7 +63,11 @@
                                     </span>
                                         <span class="cell-content">{{$patient->id}}</span>
                                     </td>
-                                    <td data-column="full_name" data-priority="2" data-label="{{__('patient.full_name')}}"><span class="cell-content">{!!  $patient->profile_name !!}</span></td>
+                                    <td data-column="full_name" data-priority="2" data-label="{{__('patient.full_name')}}"><span class="cell-content">{!!  $patient->profile_name !!}</span>
+                                        @php($categoryAssignment = $categoryAssignments->get($patient->id))
+                                        @if($categoryAssignment?->category)
+                                            <span class="badge ms-1" style="background-color: {{ $categoryAssignment->category->color ?? '#6c757d' }}" title="Categoría de pacientes">{{ $categoryAssignment->category->name }}</span>
+                                        @endif</td>
                                     <td data-column="birthdate" data-priority="3" data-label="{{__('patient.birthdate')}}"><span class="cell-content">{!!  $patient->birth_date !!} </span></td>
                                     <td data-column="full_id_number" data-priority="4" data-label="{{__('patient.full_id_number')}}"><span class="cell-content">{{ $patient->identifier }}</span></td>
                                     <td data-column="email" data-priority="5" data-label="{{__('patient.email')}}"><span class="cell-content">{{ $patient->email }}</span></td>
