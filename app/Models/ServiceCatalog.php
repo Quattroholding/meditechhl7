@@ -268,7 +268,7 @@ class ServiceCatalog extends BaseModel
 
         // Buscar el último número usado para este prefijo GLOBALMENTE (sin scope global y sin filtro de cliente)
         // porque el constraint único es global, no por cliente
-        $lastCode = static::withoutGlobalScope(ServiceCatalogScope::class)
+        $lastCode = static::withTrashed()->withoutGlobalScope(ServiceCatalogScope::class)
             ->where('code', 'like', $prefix.'_%')
             ->orderByRaw('CAST(SUBSTRING(code, '.(strlen($prefix) + 2).') AS UNSIGNED) DESC')
             ->value('code');
@@ -291,7 +291,7 @@ class ServiceCatalog extends BaseModel
 
         do {
             $code = $prefix.'_'.str_pad($number, 4, '0', STR_PAD_LEFT);
-            $exists = static::withoutGlobalScope(ServiceCatalogScope::class)
+            $exists = static::withTrashed()->withoutGlobalScope(ServiceCatalogScope::class)
                 ->where('code', $code)
                 ->exists();
             if ($exists) {
@@ -315,7 +315,7 @@ class ServiceCatalog extends BaseModel
 
         // Buscar el último número usado para este prefijo GLOBALMENTE (sin scope global y sin filtro de cliente)
         // porque el constraint único es global, no por cliente
-        $lastCode = static::withoutGlobalScope(ServiceCatalogScope::class)
+        $lastCode = static::withTrashed()->withoutGlobalScope(ServiceCatalogScope::class)
             ->where('code', 'like', $prefix.'_%')
             ->orderByRaw('CAST(SUBSTRING(code, '.(strlen($prefix) + 2).') AS UNSIGNED) DESC')
             ->value('code');
@@ -335,7 +335,7 @@ class ServiceCatalog extends BaseModel
 
         do {
             $code = $prefix.'_'.str_pad($number, 4, '0', STR_PAD_LEFT);
-            $exists = static::withoutGlobalScope(ServiceCatalogScope::class)
+            $exists = static::withTrashed()->withoutGlobalScope(ServiceCatalogScope::class)
                 ->where('code', $code)
                 ->exists();
             if ($exists) {
