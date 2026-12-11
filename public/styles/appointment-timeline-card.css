@@ -281,3 +281,7 @@ div.timeline-item.checked-in > div.appointment-details > div:nth-child(1) > div:
             0%, 100% { box-shadow: 0 12px 35px rgba(0, 123, 255, 0.4); }
             50% { box-shadow: 0 15px 40px rgba(0, 123, 255, 0.6); }
         }
+
+.appointment-details-compact {
+            grid-template-columns: 1fr;
+        }

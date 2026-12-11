@@ -54,7 +54,7 @@
 
                 @forelse($this->selectedCategoryAppointments as $appointment)
                     <div class="mb-2">
-                        <x-appointment.timeline-card :appointment="$appointment" :status="$this->getAppointmentStatus($appointment)" />
+                        <x-appointment.timeline-card :appointment="$appointment" :status="$this->getAppointmentStatus($appointment)" :compact="true" />
                         {{--}}
                         @if(in_array($appointment['status'], ['booked', 'proposed']))
                             <button type="button" wire:click="updateStatus({{ $appointment['id'] }}, 'cancelled')" class="btn btn-sm btn-danger w-100 mt-1">Cancelar cita</button>

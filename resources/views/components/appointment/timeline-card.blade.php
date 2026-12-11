@@ -1,4 +1,4 @@
-@props(['appointment', 'status', 'isNext' => false])
+@props(['appointment', 'status', 'isNext' => false, 'compact' => false])
 
 @php
     $appModel = \App\Models\Appointment::find($appointment['id']);
@@ -40,7 +40,7 @@
                 </div>
             </div>
 
-            <div class="appointment-details">
+            <div class="appointment-details {{ $compact ? 'appointment-details-compact' : '' }}">
                 <div>
                     <div class="appointment-doctor">
                         👨‍⚕️ {{ $appointment['practitioner']['name'] ?? 'Doctor no asignado' }}
@@ -64,18 +64,20 @@
 
                     </div>
                 </div>
-                <div class="appointment-contact">
-                    @if(isset($appointment['patient']['phone']) && $appointment['patient']['phone'])
-                        <div class="appointment-phone">
-                            📞 {{ $appointment['patient']['phone'] }}
+                @if(! $compact)
+                    <div class="appointment-contact">
+                        @if(isset($appointment['patient']['phone']) && $appointment['patient']['phone'])
+                            <div class="appointment-phone">
+                                📞 {{ $appointment['patient']['phone'] }}
+                            </div>
+                        @endif
+                        <div class="appointment-duration">
+                            ⏱️ {{ $appointment['minutes_duration'] }} minutos
                         </div>
-                    @endif
-                    <div class="appointment-duration">
-                        ⏱️ {{ $appointment['minutes_duration'] }} minutos
                     </div>
-                </div>
+                @endif
             </div>
-            @if($appointment['service_type'] || $appointment['description'])
+            @if(! $compact && ($appointment['service_type'] || $appointment['description']))
                 <div class="row">
                     <div class="col-6 col-xs-12">
                         <div class="appointment-reason">
