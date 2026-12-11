@@ -7,6 +7,7 @@ use App\Events\AppointmentCheckedIn;
 use App\Models\Appointment;
 use App\Models\ConsultingRoom;
 use App\Models\MedicalSpeciality;
+use App\Models\PatientCategory;
 use App\Models\PatientCategoryAssignment;
 use App\Models\Practitioner;
 use App\Models\UserClient;
@@ -155,7 +156,7 @@ class Calendar extends Component
     {
 
         $this->currentView = $view;
-        $this->selectedCategoryDay = $view === 'category' ? Carbon::now()->toDateString() : null;
+        $this->selectedCategoryDay = $view === 'monthly' ? Carbon::now()->toDateString() : null;
         $this->loadAppointments();
     }
 
@@ -179,9 +180,20 @@ class Calendar extends Component
             ->all();
     }
 
+    #[Computed]
+    public function hasPatientCategories(): bool
+    {
+        $clientId = auth()->user()?->getCurrentClient()?->id;
+
+        return $clientId !== null && PatientCategory::query()
+            ->where('client_id', $clientId)
+            ->where('is_active', true)
+            ->exists();
+    }
+
     private function isMonthView(): bool
     {
-        return in_array($this->currentView, ['monthly', 'category'], true);
+        return $this->currentView === 'monthly';
     }
 
     public function navigateCalendar($direction)

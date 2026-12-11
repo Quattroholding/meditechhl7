@@ -326,8 +326,9 @@ class Patient extends BaseModel
             $route = route('patient.medical_history', $this->id);
         }
 
-        if ($category = $this->getCategoryByClient(auth()->user()->default_client_id)) {
-
+        $cat_badge = '';
+        $clientId = auth()->user()?->getCurrentClient()?->id;
+        if ($clientId && ($category = $this->getCategoryByClient($clientId))) {
             $cat_badge = ' <span class="badge" style="background-color: '.$category->color.'; font-size: 11px;display:inline-block">'.$category->name.'</span>';
         }
 

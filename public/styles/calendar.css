@@ -145,6 +145,7 @@
     background: #e9ecef;
     border-radius: 10px;
     overflow: hidden;
+    border: 1px solid #e9ecef;
 }
 
 .day-header {

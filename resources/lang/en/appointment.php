@@ -29,7 +29,6 @@ return [
     'view.monthly' => 'Monthly',
     'view.weekly' => 'Weekly',
     'view.daily' => 'Today',
-    'view.category' => 'Categories',
     'view.today' => 'Today',
 
     // Actions
