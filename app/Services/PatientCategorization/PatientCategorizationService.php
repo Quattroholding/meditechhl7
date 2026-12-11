@@ -42,7 +42,7 @@ class PatientCategorizationService
             ->get();
 
         $spendByPatient = $this->spendByPatient($client);
-        $patientIds = $this->patientIdsForPractitioner($client, $practitioner);
+        $patientIds = $this->patientIdsForClient($client);
         $manualPatientIds = PatientCategoryAssignment::query()
             ->where('practitioner_id', $practitioner->id)
             ->where('is_manual', true)
@@ -157,20 +157,15 @@ class PatientCategorizationService
     }
 
     /**
-     * Pacientes de la clínica con citas, encuentros o autorización explícita del doctor.
+     * Todos los pacientes vinculados a la clínica; cada doctor los categoriza según el gasto de la clínica.
      *
      * @return Collection<int, int>
      */
-    public function patientIdsForPractitioner(Client $client, Practitioner $practitioner): Collection
+    public function patientIdsForClient(Client $client): Collection
     {
         return Patient::query()
             ->withoutGlobalScopes()
             ->whereHas('clients', fn ($query) => $query->where('clients.id', $client->id))
-            ->where(function ($query) use ($practitioner) {
-                $query->whereHas('appointments', fn ($q) => $q->where('practitioner_id', $practitioner->id))
-                    ->orWhereHas('encounters', fn ($q) => $q->where('practitioner_id', $practitioner->id))
-                    ->orWhereHas('practitionerAuthorizations', fn ($q) => $q->where('practitioner_id', $practitioner->id));
-            })
             ->pluck('patients.id');
     }
 

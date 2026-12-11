@@ -19,6 +19,10 @@
                 <button wire:click="changeView('daily')" class="btn {{ $currentView === 'daily' ? 'btn-primary active' : 'btn-secondary' }} btn-fonts">
                     {{ __('appointment.view.daily') }}
                 </button>
+
+                <button wire:click="changeView('category')" class="btn {{ $currentView === 'category' ? 'btn-primary active' : 'btn-secondary' }} btn-fonts">
+                    {{ __('appointment.view.category') }}
+                </button>
                 @endif
             </div>
 
@@ -117,7 +121,7 @@
     <!-- Calendario -->
     <div class="calendar-content">
 
-        @if(in_array($currentView ,['monthly','weekly']))
+        @if(in_array($currentView ,['monthly','weekly','category']))
         <div class="legend">
             <div class="legend-item">
                 <div class="legend-color " style="background: linear-gradient(45deg, #{{\App\Enums\AppointmentStatusEnum::Pending->color()}}, #{{\App\Enums\AppointmentStatusEnum::Pending->color()}});"></div>
@@ -163,6 +167,8 @@
             {{--}}
             <livewire:appointment.calendar-weekly-view :calendarData="$calendarData"/>
             {{--}}
+        @elseif($currentView === 'category')
+            @include('appointments.calendar.category-view', array('calendarData' => $calendarData))
         @elseif($currentView === 'daily')
             @include('appointments.calendar.daily-timeline-view')
             {{--}}

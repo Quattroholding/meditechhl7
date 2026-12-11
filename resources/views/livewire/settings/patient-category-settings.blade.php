@@ -191,8 +191,9 @@
                         </tbody>
                     </table>
                 </div>
+
                 <div class="card-footer">
-                    {{ $assignments->links() }}
+                    @include('partials.pagination',['data'=>$assignments])
                 </div>
             </div>
         </div>

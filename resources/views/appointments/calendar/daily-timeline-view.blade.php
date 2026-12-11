@@ -716,10 +716,8 @@
                             @php
                                 $patient = isset($appointment['patient']['id']) ? \App\Models\Patient::find($appointment['patient']['id']) : null;
                             @endphp
-                            {!! $patient ? $patient->profile_name : ($appointment['patient']['name'] ?? 'Paciente no encontrado') !!}
-@if($appointment['patient_category'] ?? null)
-<span class="badge" style="background-color: {{ $appointment['patient_category']['color'] ?? '#6c757d' }}; font-size: 11px;">{{ $appointment['patient_category']['name'] }}</span>
-@endif
+                            {!! $patient ? $patient->profile_name_category_badge : ($appointment['patient']['name'] ?? 'Paciente no encontrado') !!}
+
                         </div>
                         <div class="appointment-status-badge" style="background:
                             @if($status === 'next') #007bff

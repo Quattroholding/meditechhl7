@@ -15,6 +15,7 @@ use Carbon\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
+use Livewire\Attributes\Computed;
 use Livewire\Attributes\On;
 use Livewire\Component;
 
@@ -22,6 +23,8 @@ class Calendar extends Component
 {
     // Propiedades del calendario
     public $currentView = 'daily';
+
+    public ?string $selectedCategoryDay = null;
 
     public $currentDate;
 
@@ -152,12 +155,38 @@ class Calendar extends Component
     {
 
         $this->currentView = $view;
+        $this->selectedCategoryDay = $view === 'category' ? Carbon::now()->toDateString() : null;
         $this->loadAppointments();
+    }
+
+    public function selectCategoryDay(string $date): void
+    {
+        $this->selectedCategoryDay = $this->selectedCategoryDay === $date ? null : $date;
+    }
+
+    #[Computed]
+    public function selectedCategoryAppointments(): array
+    {
+        if (! $this->selectedCategoryDay) {
+            return [];
+        }
+
+        return collect($this->appointments)
+            ->filter(fn (array $appointment) => Carbon::parse($appointment['start'])->toDateString() === $this->selectedCategoryDay
+                && $appointment['status'] !== 'cancelled')
+            ->sortBy('start')
+            ->values()
+            ->all();
+    }
+
+    private function isMonthView(): bool
+    {
+        return in_array($this->currentView, ['monthly', 'category'], true);
     }
 
     public function navigateCalendar($direction)
     {
-        if ($this->currentView === 'monthly') {
+        if ($this->isMonthView()) {
             $this->currentDate->addMonths($direction);
         } elseif ($this->currentView === 'weekly') {
             $this->currentDate->addWeeks($direction);
@@ -206,7 +235,7 @@ class Calendar extends Component
              ->leftJoin('medical_specialties', 'medical_specialties.id', '=', 'appointments.medical_speciality_id');
 
         // Filtrar por período según la vista
-        if ($this->currentView === 'monthly') {
+        if ($this->isMonthView()) {
             $query->whereMonth('start', $this->currentDate->month)
                 ->whereYear('start', $this->currentDate->year);
         } elseif ($this->currentView === 'weekly') {
@@ -248,7 +277,7 @@ class Calendar extends Component
             $query->whereIn('status', ['booked', 'arrived', 'confirm', 'checked-in', 'fulfilled']);
         }
 
-        if ($this->currentView == 'monthly') {
+        if ($this->isMonthView()) {
             $query->where('status', '<>', 'waitlist');
         }
 
@@ -551,7 +580,7 @@ class Calendar extends Component
             9 => 'Septiembre', 10 => 'Octubre', 11 => 'Noviembre', 12 => 'Diciembre',
         ];
 
-        if ($this->currentView === 'monthly') {
+        if ($this->isMonthView()) {
             return $months[$this->currentDate->month].' '.$this->currentDate->year;
         } elseif ($this->currentView === 'weekly') {
             $startOfWeek = $this->currentDate->copy()->startOfWeek(Carbon::MONDAY);
@@ -567,7 +596,7 @@ class Calendar extends Component
 
     private function getCalendarData()
     {
-        if ($this->currentView === 'monthly') {
+        if ($this->isMonthView()) {
             return $this->getMonthlyData();
         } elseif ($this->currentView === 'weekly') {
             return $this->getWeeklyData();

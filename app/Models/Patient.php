@@ -308,6 +308,37 @@ class Patient extends BaseModel
                     </div>';
     }
 
+    public function getProfileNameCategoryBadgeAttribute()
+    {
+        $path = url('assets/img/profiles/avatar-02.jpg');
+        $route = '';
+        if (auth()->user() && auth()->user()->can('patients.profile')) {
+            $route = route('patient.profile', $this->id);
+        }
+
+        $title = 'Ver perfil';
+        if ($this->avatar()) {
+            $path = url('storage/'.$this->avatar()->path);
+        }
+
+        if (auth()->user() && auth()->user()->can('patients.medical_history')) {
+            $title = 'Ver historial medico';
+            $route = route('patient.medical_history', $this->id);
+        }
+
+        if ($category = $this->getCategoryByClient(auth()->user()->default_client_id)) {
+
+            $cat_badge = ' <span class="badge" style="background-color: '.$category->color.'; font-size: 11px;display:inline-block">'.$category->name.'</span>';
+        }
+
+        return '<div class="profile-image m-0">
+                  <a href="'.$route.'" title="'.$title.'" class="text-base">
+                                        <img width="28" height="28" src="'.$path.'" class="rounded-circle m-r-5" alt="" style="display:inline-block;">
+                                        '.$this->name.'   '.$cat_badge.'
+                                    </a>
+                    </div>';
+    }
+
     public function getFullNameAttribute()
     {
         return $this->name.' '.$this->family_name;
