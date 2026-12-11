@@ -1,6 +1,7 @@
 <div class="medical-calendar-container">
     @section('css')
         <link href="{{url('styles/calendar.css?time='.time())}}" rel="stylesheet" />
+        <link href="{{url('styles/appointment-timeline-card.css')}}" rel="stylesheet" />
     @stop
     <!-- Header -->
     <div class="calendar-header">

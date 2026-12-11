@@ -1,5 +1,5 @@
 <div class="row g-3">
-    <div class="col-md-9">
+    <div class="col-md-8">
         <div class="monthly-grid">
     <!-- Encabezados de días -->
     <div class="day-header">Lun</div>
@@ -44,7 +44,7 @@
 </div>
     </div>
 
-    <div class="col-md-3">
+    <div class="col-md-4">
         <div class="card p-2 h-100" style="position: sticky; top: 10px; max-height: 80vh; overflow-y: auto;border: 1px solid #e9ecef;background: rgba(12, 149, 71, 0.1); ">
             @if($selectedCategoryDay)
                 <div class="d-flex justify-content-between align-items-center mb-2">
@@ -53,25 +53,13 @@
                 </div>
 
                 @forelse($this->selectedCategoryAppointments as $appointment)
-                    <div class="border-bottom py-2 ">
-                        <div class="appointment-{{ $appointment['status'] }} p-2 rounded-md">
-                            <div class="fw-bold small">
-                                {{ date('H:i', strtotime($appointment['start'])) }} - {{ $appointment['patient']['name'] }}
-                                @if($appointment['patient_category'] ?? null)
-                                    <span class="badge my-1" style="background-color: {{ $appointment['patient_category']['color'] ?? '#6c757d' }};">{{ $appointment['patient_category']['name'] }}</span>
-                                @endif
-                            </div>
-
-                            <div class="text-muted" style="font-size: 11px;color: #fff !important;">{{ $appointment['practitioner']['name'] ?? '' }}</div>
-                            <div class="d-flex gap-1 mt-1">
-                                <button type="button" wire:click="editAppointment({{ $appointment['id'] }})" class="btn btn-sm btn-primary py-0">Ver</button>
-
-                                @if(in_array($appointment['status'],['booked','proposed']))
-                                <button type="button" wire:click="updateStatus({{ $appointment['id'] }}, 'cancelled')" class="btn btn-sm btn-danger py-0">Cancelar</button>
-                                @endif
-                            </div>
-                        </div>
-
+                    <div class="mb-2">
+                        <x-appointment.timeline-card :appointment="$appointment" :status="$this->getAppointmentStatus($appointment)" />
+                        {{--}}
+                        @if(in_array($appointment['status'], ['booked', 'proposed']))
+                            <button type="button" wire:click="updateStatus({{ $appointment['id'] }}, 'cancelled')" class="btn btn-sm btn-danger w-100 mt-1">Cancelar cita</button>
+                        @endif
+                        {{--}}
                     </div>
                 @empty
                     <p class="text-muted small mb-0">No hay citas activas este día.</p>
