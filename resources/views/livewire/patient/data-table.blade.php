@@ -45,6 +45,9 @@
                                     <span class="expand-control d-none">  <i class="fas fa-plus-circle text-primary"></i></span>
                                 </th>
                                 <th data-column="patients.name" data-priority="2"><x-table-sort-button title="{{__('patient.full_name')}}" columnName="patients.name" :sortField="$sortField" :sortDirection="$sortDirection"/></th>
+                                @if($categoryOptions->isNotEmpty())
+                                    <th data-column="patients.category" data-priority="8"><x-table-sort-button title="Categoría" /></th>
+                                @endif
                                 <th data-column="patients.birth_date" data-priority="3"><x-table-sort-button title="{{__('patient.birthdate')}}" columnName="patients.birth_date" :sortField="$sortField" :sortDirection="$sortDirection"/></th>
                                 <th data-column="patients.identifier" data-priority="4"><x-table-sort-button title="{{__('patient.full_id_number')}}" columnName="patients.identifier" :sortField="$sortField" :sortDirection="$sortDirection"/></th>
                                 <th data-column="patients.email" data-priority="5"><x-table-sort-button title="{{__('patient.email')}}" columnName="patients.email" :sortField="$sortField" :sortDirection="$sortDirection"/></th>
@@ -63,11 +66,22 @@
                                     </span>
                                         <span class="cell-content">{{$patient->id}}</span>
                                     </td>
-                                    <td data-column="full_name" data-priority="2" data-label="{{__('patient.full_name')}}"><span class="cell-content">{!!  $patient->profile_name !!}</span>
-                                        @php($categoryAssignment = $categoryAssignments->get($patient->id))
-                                        @if($categoryAssignment?->category)
-                                            <span class="badge ms-1" style="background-color: {{ $categoryAssignment->category->color ?? '#6c757d' }}" title="Categoría de pacientes">{{ $categoryAssignment->category->name }}</span>
-                                        @endif</td>
+                                    <td data-column="full_name" data-priority="2" data-label="{{__('patient.full_name')}}">
+                                        <span class="cell-content">
+                                            {!!  $patient->profile_name !!}
+
+                                        </span>
+                                   </td>
+                                    @if($categoryOptions->isNotEmpty())
+                                        <td data-column="categoria" data-priority="3" data-label="Categoria">
+                                            <span class="cell-content">
+                                                @php($categoryAssignment = $categoryAssignments->get($patient->id))
+                                                @if($categoryAssignment?->category)
+                                                    <div class="badge ms-1" style="background-color: {{ $categoryAssignment->category->color ?? '#6c757d' }}" title="Categoría de pacientes">{{ $categoryAssignment->category->name }}</div>
+                                                @endif
+                                            </span>
+                                        </td>
+                                    @endif
                                     <td data-column="birthdate" data-priority="3" data-label="{{__('patient.birthdate')}}"><span class="cell-content">{!!  $patient->birth_date !!} </span></td>
                                     <td data-column="full_id_number" data-priority="4" data-label="{{__('patient.full_id_number')}}"><span class="cell-content">{{ $patient->identifier }}</span></td>
                                     <td data-column="email" data-priority="5" data-label="{{__('patient.email')}}"><span class="cell-content">{{ $patient->email }}</span></td>

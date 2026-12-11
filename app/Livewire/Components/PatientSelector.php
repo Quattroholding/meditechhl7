@@ -90,6 +90,8 @@ class PatientSelector extends Component
 
     public function render()
     {
-        return view('livewire.components.patient-selector');
+        return view('livewire.components.patient-selector', [
+            'clientId' => auth()->user()?->getCurrentClient()?->id,
+        ]);
     }
 }

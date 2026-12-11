@@ -7,10 +7,12 @@ use App\Events\AppointmentCheckedIn;
 use App\Models\Appointment;
 use App\Models\ConsultingRoom;
 use App\Models\MedicalSpeciality;
+use App\Models\PatientCategoryAssignment;
 use App\Models\Practitioner;
 use App\Models\UserClient;
 use App\Services\WaitlistService;
 use Carbon\Carbon;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
 use Livewire\Attributes\On;
@@ -251,15 +253,48 @@ class Calendar extends Component
         }
 
         // Convertir a array manualmente para preservar la zona horaria local
-        $this->appointments = $query->orderBy('start')->get()->map(function ($appointment) {
+        $appointments = $query->orderBy('start')->get();
+        $patientCategories = $this->patientCategoriesFor($appointments->pluck('patient_id')->filter()->unique()->values()->all());
+
+        // Convertir a array manualmente para preservar la zona horaria local
+        $this->appointments = $appointments->map(function ($appointment) use ($patientCategories) {
             $data = $appointment->toArray();
             // Mantener las fechas en la zona horaria local sin conversión a UTC
             $data['start'] = $appointment->start->format('Y-m-d H:i:s');
             $data['end'] = $appointment->end->format('Y-m-d H:i:s');
+            $data['patient_category'] = $patientCategories->get($appointment->patient_id);
 
             return $data;
         })->toArray();
 
+    }
+
+    /**
+     * Categoría de cada paciente dentro de la clínica actual (la de mayor rango si hay varias).
+     *
+     * @param  array<int, int>  $patientIds
+     * @return Collection<int, array{name: string, color: string|null}>
+     */
+    private function patientCategoriesFor(array $patientIds): Collection
+    {
+        $clientId = auth()->user()?->getCurrentClient()?->id;
+
+        if (! $clientId || $patientIds === []) {
+            return collect();
+        }
+
+        return PatientCategoryAssignment::query()
+            ->where('client_id', $clientId)
+            ->whereIn('patient_id', $patientIds)
+            ->whereNotNull('patient_category_id')
+            ->with('category:id,name,color,min_amount,is_active')
+            ->get()
+            ->filter(fn (PatientCategoryAssignment $assignment) => $assignment->category?->is_active)
+            ->sortByDesc(fn (PatientCategoryAssignment $assignment) => $assignment->category->min_amount)
+            ->unique('patient_id')
+            ->mapWithKeys(fn (PatientCategoryAssignment $assignment) => [
+                $assignment->patient_id => ['name' => $assignment->category->name, 'color' => $assignment->category->color],
+            ]);
     }
 
     #[On('loadStats')]

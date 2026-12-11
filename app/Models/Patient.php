@@ -196,7 +196,7 @@ class Patient extends BaseModel
 
     public function city(): BelongsTo
     {
-        return $this->hasMany(State::class,'state');
+        return $this->hasMany(State::class, 'state');
     }
 
     public function notes()
@@ -540,5 +540,21 @@ class Patient extends BaseModel
     public function scopeCreditBlocked($query)
     {
         return $query->where('credit_status', 'blocked');
+    }
+
+    /**
+     * Categoría activa del paciente dentro de una clínica. Si varios doctores lo
+     * tienen categorizado, devuelve la de mayor rango (mayor min_amount).
+     */
+    public function getCategoryByClient(int $client_id): ?PatientCategory
+    {
+        return PatientCategory::query()
+            ->where('client_id', $client_id)
+            ->where('is_active', true)
+            ->whereHas('assignments', fn ($query) => $query
+                ->where('client_id', $client_id)
+                ->where('patient_id', $this->id))
+            ->orderByDesc('min_amount')
+            ->first();
     }
 }

@@ -24,7 +24,11 @@ class PatientHead extends Component
 
     public function render()
     {
-        return view('livewire.patient.patient-head');
+        $clientId = auth()->user()?->getCurrentClient()?->id;
+
+        return view('livewire.patient.patient-head', [
+            'category' => $clientId ? $this->data->getCategoryByClient($clientId) : null,
+        ]);
     }
 
     public function mount($patient_id)

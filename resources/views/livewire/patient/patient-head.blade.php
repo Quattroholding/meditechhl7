@@ -23,7 +23,11 @@
                 </div>
             </div>
             <div class="data-details">
-                <h1>{{ $data->name }}</h1>
+                <h1>{{ $data->name }}
+                    @if($category)
+                        <span class="badge ms-2" style="background-color: {{ $category->color ?? '#6c757d' }}; font-size: 0.5em; vertical-align: middle;" title="Categoría de pacientes">{{ $category->name }}</span>
+                    @endif
+                </h1>
                 <div class="data-meta">
                     <span>📅 {{ $data->birth_date ? Carbon\Carbon::parse($data->birth_date)->age . ' años' : 'N/A' }}</span>
                     <span>🆔 {{$data->identifier_type}}:{{ $data->identifier ?? 'N/A' }}</span>

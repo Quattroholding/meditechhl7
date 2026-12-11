@@ -59,7 +59,13 @@
                     >
                         <div class="d-flex justify-content-between align-items-start">
                             <div>
-                                <div class="fw-bold text-dark">{{ $patient->name }}</div>
+                                <div class="fw-bold text-dark">
+                                    {{ $patient->name }}
+                                    @php($category = $clientId ? $patient->getCategoryByClient($clientId) : null)
+                                    @if($category)
+                                        <span class="badge ms-1" style="background-color: {{ $category->color ?? '#6c757d' }}" title="Categoría de pacientes">{{ $category->name }}</span>
+                                    @endif
+                                </div>
                                 <div class="text-muted small">
                                     {{ $patient->identifier_type }}: {{ preg_replace('/-(SPOUSE|CHILD|SELF)$/', '', $patient->identifier) }}
                                 </div>
