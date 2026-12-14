@@ -68,25 +68,7 @@
                     box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
                     z-index: 50;
                 }
-        .legend-items {
-                    display: flex;
-                    gap: 20px;
-                    flex-wrap: wrap;
-                    justify-content: center;
-                    align-items: center;
-                }
-        .legend-item {
-                    display: flex;
-                    align-items: center;
-                    gap: 8px;
-                    font-size: 12px;
-                    font-weight: 600;
-                }
-        .legend-dot {
-                    width: 12px;
-                    height: 12px;
-                    border-radius: 50%;
-                }
+
         .daily-timeline-container {
                     max-height: 700px;
                     overflow-y: auto;
@@ -181,7 +163,7 @@
                     100% { transform: scale(1); }
                 }
         /* Resto de estilos del timeline igual que antes... */
-        
+
                 .update-notification {
                     position: fixed;
                     top: 20px;
@@ -221,39 +203,39 @@
                     .timeline-main {
                         padding-left: 0px;
                     }
-        
+
                     .timeline-time {
                         left: -110px;
                         font-size: 12px;
                         display: none;
                     }
-        
+
                     .timeline-legend{
                         position: relative;
                     }
-        
+
                     .appointment-details {
                         grid-template-columns: 1fr;
                         gap: 10px;
                     }
-        
+
                     .appointment-contact {
                         text-align: left;
                     }
-        
+
                     .timeline-header {
                         flex-direction: column;
                         gap: 15px;
                         text-align: center;
                     }
-        
+
                     .timeline-axis ,  .current-time-indicator {
                         display: none;
                     }
-        
+
                 }
         @media (max-width: 380px) {
-        
+
             .timeline-date{
                 font-size: 17px;
             }
@@ -266,10 +248,10 @@
             .resp-icon{
                 font-size: 59px;
             }
-        
+
         }
         @media (max-width: 332px) {
-        
+
             .timeline-date{
                 font-size: 15px;
             }
@@ -282,7 +264,7 @@
             .resp-icon{
                 font-size: 50px;
             }
-        
+
         }
     </style>
 
@@ -333,45 +315,7 @@
         {{--}}
     </div>
 
-    <!-- Leyenda -->
-    <div class="timeline-legend">
-        <div class="legend-items det-cal">
-            <div class="legend-item">
-                <div class="legend-dot" style="background: #007bff; box-shadow: 0 0 10px rgba(0, 123, 255, 0.6);"></div>
-                <span>Próxima Cita</span>
-            </div>
-            <div class="legend-item">
-                <div class="legend-dot" style="background: #6f42c1;"></div>
-                <span>Próximos 15 min</span>
-            </div>
-            <div class="legend-item">
-                <div class="legend-dot" style="background: #dc3545;"></div>
-                <span>Retrasada</span>
-            </div>
-            |
-            <div class="legend-item">
-                <div class="legend-dot" style="background: #{{\App\Enums\AppointmentStatusEnum::Pending->color()}}"></div>
-                <span>{{\App\Enums\AppointmentStatusEnum::Pending->label()}}</span>
-            </div>
-            <div class="legend-item">
-                <div class="legend-dot" style="background: #{{\App\Enums\AppointmentStatusEnum::Booked->color()}};"></div>
-                <span>{{\App\Enums\AppointmentStatusEnum::Booked->label()}}</span>
-            </div>
-            <div class="legend-item">
-                <div class="legend-dot" style="background: #{{\App\Enums\AppointmentStatusEnum::Arrived->color()}};"></div>
-                <span>{{\App\Enums\AppointmentStatusEnum::Arrived->label()}}</span>
-            </div>
-            <div class="legend-item">
-                <div class="legend-dot" style="background: #{{\App\Enums\AppointmentStatusEnum::CheckedIn->color()}};"></div>
-                <span>{{\App\Enums\AppointmentStatusEnum::CheckedIn->label()}}</span>
-            </div>
-
-            <div class="legend-item">
-                <div class="legend-dot" style="background: #{{\App\Enums\AppointmentStatusEnum::Fulfilled->color()}};"></div>
-                <span>{{\App\Enums\AppointmentStatusEnum::Fulfilled->label()}}</span>
-            </div>
-        </div>
-    </div>
+    @include('appointments.calendar.partials.leyend')
 
     @if(count($calendarData['appointments']) > 0)
         <!-- Timeline Principal -->

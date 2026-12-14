@@ -1,4 +1,5 @@
 <div class="row g-3">
+    @include('appointments.calendar.partials.leyend')
     <div class="col-md-8">
         <div class="monthly-grid">
     <!-- Encabezados de días -->

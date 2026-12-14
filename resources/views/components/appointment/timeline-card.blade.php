@@ -6,10 +6,16 @@
 
         <div class="timeline-item {{ $status }} {{ $isNext ? 'next-appointment-pulse' : '' }}" wire:click="editAppointment({{ $appointment['id'] }})" style="width: 100%">
 
-            <div class="timeline-time">
+            @if($compact)
+                <div class="fw-bold mb-1" style="color: #667eea; font-size: 14px;">
+                    🕒 {{ $appointment['formatted_start_time'] ?? $appointment['formatted_time'] ?? '' }}
+                </div>
+            @else
+                <div class="timeline-time">
 
-                {{ $appointment['formatted_start_time'] ?? $appointment['formatted_time'] ?? '' }}
-            </div>
+                    {{ $appointment['formatted_start_time'] ?? $appointment['formatted_time'] ?? '' }}
+                </div>
+            @endif
 
             <div class="appointment-header">
                 <div class="appointment-patient">
