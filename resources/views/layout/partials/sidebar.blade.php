@@ -231,6 +231,9 @@
                         @can('patients.create')
                         <li><a class="{{ Request::is('patients/create') ? 'active' : '' }}"   href="{{ route('patient.create') }}">{{ __('generic.create') }} {{ __('patient.title') }}</a></li>
                         @endcan
+                        @if(auth()->user()->hasRole('admin'))
+                            <li><a class="{{ Request::is('patients/create') ? 'active' : '' }}"   href="{{ route('patients.duplicates') }}">Combinar Duplicados</a></li>
+                        @endif
                     </ul>
                 </li>
                 @endcanany

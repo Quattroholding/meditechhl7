@@ -32,6 +32,7 @@ use App\Http\Controllers\HemoScreenExportController;
 use App\Http\Controllers\HemoScreenStandaloneWebController;
 use App\Http\Controllers\ReportController;
 use App\Livewire\Admin\PatientAccessAuditLog;
+use App\Livewire\Admin\PatientDuplicates;
 use App\Models\Appointment;
 use Illuminate\Support\Facades\Route;
 
@@ -46,6 +47,15 @@ use Illuminate\Support\Facades\Route;
 Route::middleware(['auth', 'verified', 'role:admin'])->prefix('admin/compliance')->group(function () {
     Route::get('/patient-access-audit', PatientAccessAuditLog::class)
         ->name('compliance.patient.access.audit');
+});
+
+// ============================================================================
+// PACIENTES DUPLICADOS (Admin only - fusión de registros)
+// ============================================================================
+
+Route::middleware(['auth', 'verified', 'role:admin'])->prefix('admin/pacientes')->group(function () {
+    Route::get('/duplicados', PatientDuplicates::class)
+        ->name('patients.duplicates');
 });
 
 // ============================================================================
