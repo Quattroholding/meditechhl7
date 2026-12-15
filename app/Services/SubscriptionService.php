@@ -338,9 +338,28 @@ class SubscriptionService
         ]);
     }
 
-    public function processRenewals(): int
+    /**
+     * Genera las facturas de renovación de las suscripciones vencidas.
+     *
+     * @param  int|null  $subscriptionId  Limita el proceso a una suscripción
+     * @param  bool  $ignoreDueDate  Incluye suscripciones activas o en prueba sin importar next_billing_date
+     * @return int Número de facturas generadas
+     */
+    public function processRenewals(?int $subscriptionId = null, bool $ignoreDueDate = false): int
     {
-        $subscriptions = ClientSubscription::needsBilling()->get();
+        $query = ClientSubscription::query();
+
+        if ($ignoreDueDate) {
+            $query->whereIn('status', [SubscriptionStatus::ACTIVE->value, SubscriptionStatus::TRIAL->value]);
+        } else {
+            $query->needsBilling();
+        }
+
+        if ($subscriptionId !== null) {
+            $query->where('id', $subscriptionId);
+        }
+
+        $subscriptions = $query->get();
         $count = 0;
 
         foreach ($subscriptions as $subscription) {
