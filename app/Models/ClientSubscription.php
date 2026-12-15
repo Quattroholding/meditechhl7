@@ -349,7 +349,7 @@ class ClientSubscription extends BaseModel
     public function hasOverdueUnpaidInvoices(): bool
     {
         return $this->invoices()
-            ->where('period_end', '>', today())
+            ->where('period_end', '<', today())
             ->whereIn('status', [
                 InvoiceStatus::PENDING->value,
                 InvoiceStatus::PARTIALLY_PAID->value,

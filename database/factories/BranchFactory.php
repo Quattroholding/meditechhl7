@@ -20,7 +20,7 @@ class BranchFactory extends Factory
     public function definition(): array
     {
         return [
-            'client_id' => Client::inRandomOrder()->take(1)->first()->id,
+            'client_id' => Client::withoutGlobalScopes()->inRandomOrder()->first()?->id ?? Client::factory(),
             'name' => fake()->name,
             'phone' => fake()->phoneNumber,
             'address' => fake()->address,
