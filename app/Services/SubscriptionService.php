@@ -240,6 +240,78 @@ class SubscriptionService
         return $saved;
     }
 
+    /**
+     * Indica si el paquete tiene suscripciones que no están canceladas ni expiradas.
+     */
+    public function hasLiveSubscriptions(Package $package): bool
+    {
+        return $package->subscriptions()
+            ->whereNotIn('status', [SubscriptionStatus::CANCELLED->value, SubscriptionStatus::EXPIRED->value])
+            ->exists();
+    }
+
+    /**
+     * Guarda en cada suscripción activa o en pago vencido el prorrateo por el aumento de precio del paquete,
+     * calculado sobre los días que faltan del periodo actual. Se cobra en la siguiente factura.
+     *
+     * @return int Número de suscripciones prorrateadas
+     */
+    public function prorateForPackagePriceIncrease(Package $package, float $oldBasePrice, int $oldBillingPeriodDays): int
+    {
+        $newBasePrice = (float) $package->base_price;
+        $difference = $newBasePrice - $oldBasePrice;
+
+        if ($difference <= 0 || $oldBillingPeriodDays <= 0) {
+            return 0;
+        }
+
+        $dailyDifference = $difference / $oldBillingPeriodDays;
+        $prorated = 0;
+
+        $subscriptions = ClientSubscription::where('package_id', $package->id)
+            ->whereIn('status', [SubscriptionStatus::ACTIVE->value, SubscriptionStatus::PAST_DUE->value])
+            ->whereNotNull('current_period_ends_at')
+            ->get();
+
+        foreach ($subscriptions as $subscription) {
+            $daysRemaining = now()->diffInSeconds($subscription->current_period_ends_at, false) / 86400;
+
+            if ($daysRemaining <= 0) {
+                continue;
+            }
+
+            $amount = round($dailyDifference * $daysRemaining, 2);
+
+            if ($amount <= 0) {
+                continue;
+            }
+
+            $metadata = $subscription->metadata ?? [];
+            $existingAmount = (float) ($metadata['pending_proration']['amount'] ?? 0);
+
+            $metadata['pending_proration'] = [
+                'amount' => round($existingAmount + $amount, 2),
+                'description' => "Prorrateo por cambio de precio del paquete {$package->name} (".number_format($oldBasePrice, 2).' a '.number_format($newBasePrice, 2).')',
+                'old_package' => $package->name.' ('.number_format($oldBasePrice, 2).')',
+                'new_package' => $package->name.' ('.number_format($newBasePrice, 2).')',
+                'days_remaining' => round($daysRemaining, 4),
+                'created_at' => now()->toDateTimeString(),
+            ];
+
+            $subscription->metadata = $metadata;
+            $subscription->save();
+            $prorated++;
+
+            Log::info('Package price increase prorated', [
+                'subscription_id' => $subscription->id,
+                'package_id' => $package->id,
+                'adjustment_amount' => $amount,
+            ]);
+        }
+
+        return $prorated;
+    }
+
     public function extendTrial(ClientSubscription $subscription, int $days): bool
     {
         $extended = $subscription->extendTrial($days);

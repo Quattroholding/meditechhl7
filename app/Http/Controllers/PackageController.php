@@ -4,7 +4,9 @@ namespace App\Http\Controllers;
 
 use App\Enums\BillingPeriod;
 use App\Models\Package;
+use App\Services\SubscriptionService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
 class PackageController extends Controller
@@ -81,10 +83,12 @@ class PackageController extends Controller
         return view('packages.edit', compact('data'));
     }
 
-    public function update(Request $request, $id)
+    public function update(Request $request, SubscriptionService $subscriptionService, $id)
     {
         try {
             $model = Package::findOrFail($id);
+            $oldBasePrice = (float) $model->base_price;
+            $oldBillingPeriodDays = (int) $model->billing_period_days;
 
             $validated = $request->validate([
                 'name' => 'required|string|max:255',
@@ -123,11 +127,29 @@ class PackageController extends Controller
                 $validated['features'] = [];
             }
 
+            if ((float) $validated['base_price'] < $oldBasePrice && $subscriptionService->hasLiveSubscriptions($model)) {
+                $request->session()->flash('message.error', 'No se puede bajar el monto de un paquete que tiene suscripciones activas. Solo puede subir.');
+
+                return redirect(route('package.edit', $id));
+            }
+
             $model->fill($validated);
             $model->is_active = $request->has('is_active') ? 1 : 0;
             $model->agent_available = $request->has('agent_available') ? 1 : 0;
 
-            if ($model->save()) {
+            $saved = DB::transaction(function () use ($model, $subscriptionService, $oldBasePrice, $oldBillingPeriodDays) {
+                if (! $model->save()) {
+                    return false;
+                }
+
+                if ((float) $model->base_price > $oldBasePrice) {
+                    $subscriptionService->prorateForPackagePriceIncrease($model, $oldBasePrice, $oldBillingPeriodDays);
+                }
+
+                return true;
+            });
+
+            if ($saved) {
                 $request->session()->flash('message.success', 'Paquete actualizado con éxito.');
             } else {
                 $request->session()->flash('message.error', 'Hubo un error y no se pudo actualizar el paquete.');
