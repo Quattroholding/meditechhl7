@@ -126,6 +126,34 @@ class DataTable extends Component
         $this->dispatch('editUserModal', $userId);
     }
 
+    public function toggleInvoiceNotifications(int $userId): void
+    {
+        if (! auth()->user()->can('users.edit')) {
+            $this->dispatch('showToastrInvoiceNotifications', ['type' => 'error', 'message' => 'No tiene permisos para modificar este usuario.']);
+
+            return;
+        }
+
+        $user = User::findOrFail($userId);
+
+        if (! auth()->user()->hasRole('admin')) {
+            $currentClientIds = auth()->user()->clients()->pluck('client_id');
+
+            if (! $user->clients()->whereIn('user_clients.client_id', $currentClientIds)->exists()) {
+                $this->dispatch('showToastrInvoiceNotifications', ['type' => 'error', 'message' => 'No tiene permisos para modificar este usuario.']);
+
+                return;
+            }
+        }
+
+        $user->update(['receives_invoice_notifications' => ! $user->receives_invoice_notifications]);
+
+        $this->dispatch('showToastrInvoiceNotifications', [
+            'type' => 'success',
+            'message' => 'Notificaciones de facturas '.($user->receives_invoice_notifications ? 'activadas' : 'desactivadas').' para '.$user->email,
+        ]);
+    }
+
     public function openPermissionsModal($userId)
     {
         $this->dispatch('open-manage-permissions-modal', userId: $userId);

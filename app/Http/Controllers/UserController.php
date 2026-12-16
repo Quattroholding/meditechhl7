@@ -64,6 +64,7 @@ class UserController extends Controller
             $model->default_client_id = $clients[0];
             // SE ASIGNA EL ROL SEGÚN EL ID
             $rol = Rol::find($request->rol);
+            $model->receives_invoice_notifications = $rol?->name === 'admin client';
 
             if ($model->save() && $rol) {
 
@@ -173,6 +174,10 @@ class UserController extends Controller
             }
             $user->fill($fields);
             $user->allow_multiple_appointments_per_block = $request->boolean('allow_multiple_appointments_per_block');
+
+            if ($request->has('receives_invoice_notifications')) {
+                $user->receives_invoice_notifications = $request->boolean('receives_invoice_notifications');
+            }
 
             if ($request->has('clients') && ! empty($request->input('clients'))) {
                 $clientIds = $request->input('clients');

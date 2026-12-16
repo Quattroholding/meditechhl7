@@ -34,6 +34,7 @@ class User extends Authenticatable
         'whatsapp_phone',
         'active',
         'allow_multiple_appointments_per_block',
+        'receives_invoice_notifications',
         'created_by',
         'register_source',
         'validation_status',
@@ -68,6 +69,7 @@ class User extends Authenticatable
             'password' => 'hashed',
             'active' => 'boolean',
             'allow_multiple_appointments_per_block' => 'boolean',
+            'receives_invoice_notifications' => 'boolean',
         ];
     }
 

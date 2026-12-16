@@ -83,26 +83,25 @@ class InvoiceDataTable extends Component
 
             $invoice = ClientInvoice::with(['client', 'subscription.package'])->findOrFail($invoiceId);
 
-            // Obtener el usuario a notificar
-            $notifiableUser = InvoiceGeneratedNotification::getNotifiableUser($invoice);
+            // Usuarios del cliente con notificaciones de facturas activadas
+            $recipients = InvoiceGeneratedNotification::getInvoiceRecipients($invoice);
 
-            if (! $notifiableUser) {
-                session()->flash('error', 'No se encontró un usuario válido para enviar la notificación.');
+            if ($recipients->isEmpty()) {
+                session()->flash('error', 'No hay usuarios con notificaciones de facturas activadas para este cliente.');
 
                 return;
             }
 
-            // Enviar la notificación
-            $notifiableUser->notify(new InvoiceGeneratedNotification($invoice));
+            InvoiceGeneratedNotification::notifyInvoiceRecipients($invoice);
 
             \Log::info('Notificación de factura reenviada manualmente', [
                 'invoice_id' => $invoice->id,
                 'invoice_number' => $invoice->invoice_number,
                 'user_id' => auth()->id(),
-                'notifiable_user_id' => $notifiableUser->id,
+                'notifiable_user_ids' => $recipients->pluck('id')->all(),
             ]);
 
-            session()->flash('success', 'Notificación enviada exitosamente a '.$notifiableUser->email);
+            session()->flash('success', 'Notificación enviada exitosamente a '.$recipients->pluck('email')->implode(', '));
         } catch (\Exception $e) {
             \Log::error('Error al reenviar notificación de factura', [
                 'invoice_id' => $invoiceId,

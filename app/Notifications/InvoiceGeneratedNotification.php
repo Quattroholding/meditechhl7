@@ -8,10 +8,12 @@ use App\Models\User;
 use App\Notifications\Concerns\ValidatesEmailChannel;
 use App\Notifications\Concerns\WithEmailMetadata;
 use Barryvdh\DomPDF\Facade\Pdf;
+use DateTimeInterface;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
+use Illuminate\Support\Collection;
 
 class InvoiceGeneratedNotification extends Notification implements ShouldQueue
 {
@@ -24,7 +26,8 @@ class InvoiceGeneratedNotification extends Notification implements ShouldQueue
     public $deleteWhenMissingModels = true;
 
     public function __construct(
-        public ClientInvoice $invoice
+        public ClientInvoice $invoice,
+        public bool $sendAccountingCopy = true
     ) {
         $this->onQueue('emails');
     }
@@ -91,7 +94,7 @@ class InvoiceGeneratedNotification extends Notification implements ShouldQueue
 
         // Add CC to accounting email if configured
         $accountingEmail = config('subscriptions.accounting_email');
-        if ($accountingEmail) {
+        if ($this->sendAccountingCopy && $accountingEmail) {
             $mailMessage->cc($accountingEmail)->bcc('business@meditecpty.com');
         }
 
@@ -166,6 +169,41 @@ class InvoiceGeneratedNotification extends Notification implements ShouldQueue
 
         // Log other errors as errors
         \Log::error('Falló el envío de notificación de factura generada', $context);
+    }
+
+    /**
+     * Usuarios activos del cliente que tienen activada la notificación de facturas generadas
+     *
+     * @return Collection<int, User>
+     */
+    public static function getInvoiceRecipients(ClientInvoice $invoice): Collection
+    {
+        return $invoice->client->users()
+            ->active()
+            ->where('users.receives_invoice_notifications', true)
+            ->get();
+    }
+
+    /**
+     * Envía la notificación a cada destinatario. La copia de contabilidad (CC/BCC) se envía solo una vez por factura.
+     *
+     * @return Collection<int, User> Destinatarios notificados
+     */
+    public static function notifyInvoiceRecipients(ClientInvoice $invoice, ?DateTimeInterface $delay = null): Collection
+    {
+        $recipients = self::getInvoiceRecipients($invoice);
+
+        foreach ($recipients as $index => $recipient) {
+            $notification = new self($invoice, sendAccountingCopy: $index === 0);
+
+            if ($delay) {
+                $notification->delay($delay);
+            }
+
+            $recipient->notify($notification);
+        }
+
+        return $recipients;
     }
 
     /**

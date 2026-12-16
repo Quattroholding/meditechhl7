@@ -104,20 +104,13 @@ class ClientInvoiceService
             // Send invoice notification only if payment was NOT successful during registration
             // (If paid immediately, the user will get welcome + subscription active notification instead)
             if (! $paymentSuccessDuringRegistration) {
-                $notifiableUser = InvoiceGeneratedNotification::getNotifiableUser($invoice);
-                if ($notifiableUser) {
-                    $delay = now()->plus(minutes: 1);
-                    $notification = new InvoiceGeneratedNotification($invoice);
+                $recipients = InvoiceGeneratedNotification::notifyInvoiceRecipients($invoice, now()->plus(minutes: 1));
 
-                    $notifiableUser->notify($notification->delay($delay));
-
-                    Log::info('Invoice notification sent', [
-                        'invoice_id' => $invoice->id,
-                        'user_id' => $notifiableUser->id,
-                        'user_email' => $notifiableUser->email,
-                        'payment_attempted' => $payment !== null,
-                    ]);
-                }
+                Log::info('Invoice notification sent', [
+                    'invoice_id' => $invoice->id,
+                    'user_ids' => $recipients->pluck('id')->all(),
+                    'payment_attempted' => $payment !== null,
+                ]);
             } else {
                 Log::info('Invoice notification skipped (paid during registration)', [
                     'invoice_id' => $invoice->id,
@@ -184,17 +177,13 @@ class ClientInvoiceService
 
             $this->applyAvailableDiscounts($invoice);
 
-            // Send notification to admin client or doctor
-            $notifiableUser = InvoiceGeneratedNotification::getNotifiableUser($invoice);
-            if ($notifiableUser) {
-                $notifiableUser->notify(new InvoiceGeneratedNotification($invoice));
+            // Send notification to every user of the client with invoice notifications enabled
+            $recipients = InvoiceGeneratedNotification::notifyInvoiceRecipients($invoice);
 
-                Log::info('Invoice notification sent', [
-                    'invoice_id' => $invoice->id,
-                    'user_id' => $notifiableUser->id,
-                    'user_email' => $notifiableUser->email,
-                ]);
-            }
+            Log::info('Invoice notification sent', [
+                'invoice_id' => $invoice->id,
+                'user_ids' => $recipients->pluck('id')->all(),
+            ]);
 
             return $invoice->fresh();
         });

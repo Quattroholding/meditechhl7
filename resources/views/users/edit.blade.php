@@ -81,6 +81,18 @@
                                 </div>
                             @endif
                             <div class="row">
+                                <div class="col-12 col-md-6 col-xl-6">
+                                    <!-- Recibir notificación de facturas generadas -->
+                                    <div class="input-block local-forms">
+                                        <div class="form-check form-switch">
+                                            <input type="hidden" name="receives_invoice_notifications" value="0">
+                                            <input class="form-check-input" type="checkbox" role="switch" id="receives_invoice_notifications" name="receives_invoice_notifications" value="1" {{ $data->receives_invoice_notifications ? 'checked' : '' }}>
+                                            <label class="form-check-label" for="receives_invoice_notifications">Recibir notificación de facturas generadas del cliente</label>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row">
                                 <!-- PICTURE -->
                                 <div class="col-12 col-md-6 col-xl-12">
                                     <div class="form-group local-top-form">

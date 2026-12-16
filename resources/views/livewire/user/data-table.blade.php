@@ -52,6 +52,11 @@
                                 <th data-column="active" data-priority="5">
                                     <x-table-sort-button title="{{__('Estado')}}" columnName="active" :sortField="$sortField" :sortDirection="$sortDirection"/>
                                 </th>
+                                @can('users.edit')
+                                    <th data-column="invoice_notifications" data-priority="5">
+                                        <x-table-sort-button title="Notif. facturas" columnName=""/>
+                                    </th>
+                                @endcan
                                 @if(auth()->user()->hasRole('admin'))
                                     <th>
                                         <x-table-sort-button title="{{__('Último Ingreso')}}" columnName=""/>
@@ -105,6 +110,15 @@
                                     <td data-column="active" data-priority="5" data-label="{{__('Estado')}}">
                                         <span class="cell-content badge me-1 {{$user->active ? 'bg-success' : 'bg-danger'}}">{{  $user->active ? 'Activo' : 'Inactivo' }}</span>
                                     </td>
+                                    @can('users.edit')
+                                        <td data-column="invoice_notifications" data-priority="5" data-label="Notif. facturas">
+                                            <div class="form-check form-switch">
+                                                <input class="form-check-input" type="checkbox" role="switch" title="Recibir notificación de facturas generadas"
+                                                       wire:click="toggleInvoiceNotifications({{ $user->id }})"
+                                                       {{ $user->receives_invoice_notifications ? 'checked' : '' }}>
+                                            </div>
+                                        </td>
+                                    @endcan
                                     @if(auth()->user()->hasRole('admin'))
                                         <td>
                                           {{ $user->lastLogin?->login_at->format('d-m-Y H:i') }}
@@ -154,4 +168,12 @@
             </div>
         </div>
     </div>
+
+    <script>
+        document.addEventListener('livewire:init', () => {
+            Livewire.on('showToastrInvoiceNotifications', (event) => {
+                toastr[event.type](event.message);
+            });
+        });
+    </script>
 </div>
