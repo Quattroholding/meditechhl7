@@ -327,8 +327,8 @@ table.table td h2 span {
 	cursor: pointer;
 }
 .cal-icon {
-	position: relative;
-	width: 100%;
+    /*position: relative;
+    width: 100%;*/
 }
 .time-icon:after {
 	background: transparent url("../img/clock.png") no-repeat scroll 0 0;

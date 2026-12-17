@@ -2,6 +2,8 @@
 
 namespace App\Livewire\Invoice;
 
+use App\Enums\InvoivePatientStatus;
+use App\Models\ConsultingRoom;
 use App\Models\Invoice;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Livewire\Attributes\On;
@@ -16,6 +18,8 @@ class DataTable extends Component
 
     public $statusFilter = '';
 
+    public $consultingRoomFilter = '';
+
     public $perPage = 10;
 
     public $sortField = 'created_at';
@@ -25,6 +29,7 @@ class DataTable extends Component
     protected $queryString = [
         'search' => ['except' => ''],
         'statusFilter' => ['except' => ''],
+        'consultingRoomFilter' => ['except' => ''],
         'page' => ['except' => 1],
     ];
 
@@ -34,6 +39,11 @@ class DataTable extends Component
     }
 
     public function updatingStatusFilter()
+    {
+        $this->resetPage();
+    }
+
+    public function updatingConsultingRoomFilter()
     {
         $this->resetPage();
     }
@@ -68,7 +78,12 @@ class DataTable extends Component
                 });
             })
             ->when($this->statusFilter, function ($query) {
-                $query->where('status', $this->statusFilter);
+                $query->where('payment_status', $this->statusFilter);
+            })
+            ->when($this->consultingRoomFilter, function ($query) {
+                $query->whereHas('encounter.appointment', function ($appointmentQuery) {
+                    $appointmentQuery->where('consulting_room_id', $this->consultingRoomFilter);
+                });
             })
             ->orderBy($this->sortField, $this->sortDirection)
             ->paginate($this->perPage);
@@ -114,6 +129,8 @@ class DataTable extends Component
 
             return view('livewire.invoice.data-table', [
                 'invoices' => $invoices,
+                'consultingRooms' => ConsultingRoom::orderBy('name')->get(),
+                'paymentStatuses' => InvoivePatientStatus::cases(),
             ]);
         } catch (\Exception $e) {
             // Log the error for debugging
@@ -122,6 +139,8 @@ class DataTable extends Component
             // Return an empty collection to prevent infinite loading
             return view('livewire.invoice.data-table', [
                 'invoices' => new LengthAwarePaginator([], 0, 10),
+                'consultingRooms' => collect(),
+                'paymentStatuses' => InvoivePatientStatus::cases(),
             ]);
         }
     }

@@ -5,38 +5,32 @@
                 <div class="card-body">
                     <!-- Table Header -->
                     @component('components.table-header', ['show_create' => false])
+                        @slot('filters')
+                            <div class="d-flex flex-wrap gap-2">
+                                <div class="input-block local-forms mb-0 cal-icon">
+                                    <x-input-label for="dateFrom" :value="__('Pagado desde')" />
+                                    <input wire:model.live="dateFrom" wire:click="clickedDateTo" class="form-control datetimepicker cal-icon" type="text">
+                                </div>
+                                <div class="input-block local-forms mb-0 cal-icon">
+                                    <x-input-label for="dateTo" :value="__('Pagado hasta')" />
+                                    <input wire:model.live="dateTo" class="form-control datetimepicker" type="text">
+                                </div>
+                                <div class="input-block local-forms mb-0">
+                                    <x-input-label for="paymentMethod" :value="__('Metodo de pago')" />
+                                    <x-select-input wire:model.live="paymentMethod" name="paymentMethod" :options="$this->paymentMethods" :selected="['']" class=""/>
+
+                                </div>
+                            </div>
+
+                        @endslot
+
                         @slot('title')
                         @endslot
                     @endcomponent
                     <!-- /Table Header -->
                     <div class="staff-search-table">
                             <div class="row">
-                                <div class="col-12 col-md-3 col-xl-3">
-                                    <div class="input-block  local-forms cal-icon">
-                                        <x-input-label for="dateFrom" :value="__('Pagado desde')" />
-                                        <input wire:model.live="dateFrom" wire:click="clickedDateTo" class="form-control datetimepicker" type="text">
-                                    </div>
-                                </div>
-                                <div class="col-12 col-md-3 col-xl-3">
-                                    <div class="input-block  local-forms cal-icon">
-                                        <x-input-label for="dateTo" :value="__('Pagado hasta')" />
-                                        <input wire:model.live="dateTo" class="form-control datetimepicker" type="text">
-                                    </div>
-                                </div>
-                                {{--}}
-                                <div class="col-12 col-md-3 col-xl-3 ">
-                                    <div class="input-block  local-forms">
-                                        <x-input-label for="status" :value="__('Estatus')" />
-                                        <x-select-input wire:model.live="status" name="status" :options="$this->statusOptions" :selected="['']" class="block mt-1 w-full"/>
-                                    </div>
-                                </div>
-                                {{--}}
-                                <div class="col-12 col-md-3 col-xl-3 ">
-                                    <div class="input-block  local-forms">
-                                        <x-input-label for="paymentMethod" :value="__('Metodo de pago')" />
-                                        <x-select-input wire:model.live="paymentMethod" name="paymentMethod" :options="$this->paymentMethods" :selected="['']" class="block mt-1 w-full"/>
-                                    </div>
-                                </div>
+
                             </div>
 
                     </div>

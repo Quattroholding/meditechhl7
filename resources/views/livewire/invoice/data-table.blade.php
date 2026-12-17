@@ -5,6 +5,28 @@
                 <div class="card-body">
                     <!-- Table Header -->
                     @component('components.table-header',array('show_create'=>false))
+                        @slot('filters')
+                            <div class="d-flex flex-wrap gap-2">
+                                <div class="input-block local-forms mb-0">
+                                    <x-input-label for="statusFilter" :value="__('invoice.statuss')" />
+                                    <select wire:model.live="statusFilter" name="status" class="form-select">
+                                        <option value="">{{ __('generic.all') }}</option>
+                                        @foreach($paymentStatuses as $paymentStatus)
+                                            <option value="{{ $paymentStatus->value }}">{{ $paymentStatus->label() }}</option>
+                                        @endforeach
+                                    </select>
+                                </div>
+                                <div class="input-block local-forms mb-0">
+                                    <x-input-label for="consultingRoomFilter" :value="__('appointment.consultorio')" />
+                                    <select wire:model.live="consultingRoomFilter" name="consulting_room" class="form-select">
+                                        <option value="">{{ __('generic.all') }}</option>
+                                        @foreach($consultingRooms as $consultingRoom)
+                                            <option value="{{ $consultingRoom->id }}">{{ $consultingRoom->name }}</option>
+                                        @endforeach
+                                    </select>
+                                </div>
+                            </div>
+                        @endslot
                         @slot('title')
 
                         @endslot
