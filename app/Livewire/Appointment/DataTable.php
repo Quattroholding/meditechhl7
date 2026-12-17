@@ -7,6 +7,7 @@ use App\Models\Client;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Pagination\LengthAwarePaginator;
+use Livewire\Attributes\On;
 use Livewire\Component;
 use Livewire\WithPagination;
 
@@ -202,5 +203,14 @@ class DataTable extends Component
     {
         $this->modalTitle = 'Actualizar Cita';
         $this->dispatch('editAppointmentModal', $appointmentId);
+    }
+
+    /**
+     * Emitido por el modal al guardar una cita. El re-render vuelve a consultar $this->data.
+     */
+    #[On('loadAppointments')]
+    public function loadAppointments(): void
+    {
+        //
     }
 }
