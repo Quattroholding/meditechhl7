@@ -157,6 +157,7 @@ Route::middleware(['api.token', 'whatsapp.client'])->prefix('v1')->group(functio
     Route::post('/patients', [PatientController::class, 'store']);
     Route::get('/patients/{patientId}/medical-history', [PatientController::class, 'getMedicalHistory']);
     Route::get('/patients/search', [PatientController::class, 'search'])->name('patients.search');
+    Route::post('/patients/{patientId}/profile-picture', [PatientController::class, 'updateProfilePictureByPatient']);
 
     // Appointments with v1-specific methods
     Route::get('/appointments', [AppointmentController::class, 'indexV1']);

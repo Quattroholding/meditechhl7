@@ -939,6 +939,36 @@ class PatientController extends Controller
             ], 404);
         }
 
+        return $this->storeProfilePicture($request, $user, $patient);
+    }
+
+    /**
+     * Update a patient's profile picture using an API token (v1), resolving the patient by ID
+     */
+    public function updateProfilePictureByPatient(Request $request, int $patientId): JsonResponse
+    {
+        $patient = DB::table('patients')->where('id', $patientId)->first();
+        if (! $patient) {
+            return response()->json([
+                'message' => 'Paciente no encontrado.',
+            ], 404);
+        }
+
+        $user = $patient->user_id ? User::find($patient->user_id) : null;
+        if (! $user) {
+            return response()->json([
+                'message' => 'El paciente no tiene un usuario asociado para guardar la foto de perfil.',
+            ], 422);
+        }
+
+        return $this->storeProfilePicture($request, $user, $patient);
+    }
+
+    /**
+     * Validate and store the profile picture for the given patient user
+     */
+    private function storeProfilePicture(Request $request, User $user, object $patient): JsonResponse
+    {
         // Validar el archivo de imagen
         $validator = Validator::make($request->all(), [
             'profile_picture' => [
